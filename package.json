@@ -1,0 +1,48 @@
+{
+  "name": "dsh-dfy-voice",
+  "version": "0.1.0",
+  "description": "把 yu1大肥鱼（RVC + GPT-SoVITS v5turbo）接进 DeepSeek Harness：文字转语音、纯变声、翻唱（UVR 分离 + 混音）、多音色和界面。",
+  "author": "Alvin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alvin070911/dsh-dfy-voice.git"
+  },
+  "homepage": "https://github.com/Alvin070911/dsh-dfy-voice#readme",
+  "bugs": {
+    "url": "https://github.com/Alvin070911/dsh-dfy-voice/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "scripts",
+    "test",
+    "cordis.patch.yml",
+    "README.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
