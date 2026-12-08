@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-  把 dsh-dfy-voice 挂到 DSH profile（默认 dry-run，只打印将要做的改动）。
+  把 dsh-voice-studio 挂到 DSH profile（默认 dry-run，只打印将要做的改动）。
 
 .DESCRIPTION
   默认不动任何文件；加 -Apply 才备份并写入：
-    - dependencies 里加 "dsh-dfy-voice": "link:<插件目录>"
-    - dsh.profile.bundles 里加 "dsh-dfy-voice"
+    - dependencies 里加 "dsh-voice-studio": "link:<插件目录>"
+    - dsh.profile.bundles 里加 "dsh-voice-studio"
   不会自动重启 DSH。
 
   pnpm 不在 PATH 也能用：脚本会自动找 DSH 自带的 pnpm（node + pnpm.mjs/cjs），
@@ -125,8 +125,8 @@ try {
   Write-Host "插件 package.json 不是合法 JSON：$($_.Exception.Message)" -ForegroundColor Red
   exit 1
 }
-if ($pluginPkg.name -ne 'dsh-dfy-voice') {
-  Write-Host "插件 package.json 的 name 是 '$($pluginPkg.name)'，不是 dsh-dfy-voice" -ForegroundColor Red
+if ($pluginPkg.name -ne 'dsh-voice-studio') {
+  Write-Host "插件 package.json 的 name 是 '$($pluginPkg.name)'，不是 dsh-voice-studio" -ForegroundColor Red
   exit 1
 }
 if (-not $pluginPkg.dsh.bundle.patch) {
@@ -138,8 +138,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $pluginRoot $pluginPkg.dsh.bundle.pa
   exit 1
 }
 
-$alreadyDependency = $null -ne $pkg.dependencies.'dsh-dfy-voice'
-$alreadyBundle = @($pkg.dsh.profile.bundles) -contains 'dsh-dfy-voice'
+$alreadyDependency = $null -ne $pkg.dependencies.'dsh-voice-studio'
+$alreadyBundle = @($pkg.dsh.profile.bundles) -contains 'dsh-voice-studio'
 
 Write-Host ''
 Say "profile      : $Profile"
@@ -152,12 +152,12 @@ if ($pnpm) {
 }
 Write-Host ''
 Say '将要做的改动：'
-Write-Host ("  dependencies.""dsh-dfy-voice"" = `"{0}`"   （现在是 {1}）" -f $pluginLink, $(if ($alreadyDependency) { $pkg.dependencies.'dsh-dfy-voice' } else { '未安装' }))
-Write-Host ("  dsh.profile.bundles += ""dsh-dfy-voice""      （现在是 {0}）" -f $(if ($alreadyBundle) { '已存在' } else { '不包含' }))
+Write-Host ("  dependencies.""dsh-voice-studio"" = `"{0}`"   （现在是 {1}）" -f $pluginLink, $(if ($alreadyDependency) { $pkg.dependencies.'dsh-voice-studio' } else { '未安装' }))
+Write-Host ("  dsh.profile.bundles += ""dsh-voice-studio""      （现在是 {0}）" -f $(if ($alreadyBundle) { '已存在' } else { '不包含' }))
 
 # “装好了”必须三件齐：package.json 的依赖、bundles、node_modules 里的 link。
 # 只看 package.json 会把“上次 pnpm 失败”误判成已安装，然后永远修不好（复核 2.1）。
-$nodeModulesLink = Join-Path $profileDir 'node_modules\dsh-dfy-voice'
+$nodeModulesLink = Join-Path $profileDir 'node_modules\dsh-voice-studio'
 $linkedInstalled = Test-Path -LiteralPath $nodeModulesLink
 $needsWrite = -not ($alreadyDependency -and $alreadyBundle)
 $needsInstall = -not $linkedInstalled
@@ -198,9 +198,9 @@ if ($Apply -and $needsWrite) {
   Copy-Item -LiteralPath $packageFile -Destination $backup -Force
   Say "已备份：$backup"
 
-  $pkg.dependencies | Add-Member -NotePropertyName 'dsh-dfy-voice' -NotePropertyValue $pluginLink -Force
+  $pkg.dependencies | Add-Member -NotePropertyName 'dsh-voice-studio' -NotePropertyValue $pluginLink -Force
   if (-not $alreadyBundle) {
-    $pkg.dsh.profile.bundles = @($pkg.dsh.profile.bundles) + 'dsh-dfy-voice'
+    $pkg.dsh.profile.bundles = @($pkg.dsh.profile.bundles) + 'dsh-voice-studio'
   }
 
   $json = $pkg | ConvertTo-Json -Depth 32
@@ -211,8 +211,8 @@ if ($Apply -and $needsWrite) {
   # 写完立刻读回来验一遍，防止 JSON 写坏
   try {
     $check = Get-Content -LiteralPath $packageFile -Raw -Encoding utf8 | ConvertFrom-Json
-    if ($check.dependencies.'dsh-dfy-voice' -ne $pluginLink) { throw 'dependencies 没写进去' }
-    if (-not (@($check.dsh.profile.bundles) -contains 'dsh-dfy-voice')) { throw 'bundles 没写进去' }
+    if ($check.dependencies.'dsh-voice-studio' -ne $pluginLink) { throw 'dependencies 没写进去' }
+    if (-not (@($check.dsh.profile.bundles) -contains 'dsh-voice-studio')) { throw 'bundles 没写进去' }
     Say '写回校验通过。'
   } catch {
     Write-Host "写回校验失败：$($_.Exception.Message)" -ForegroundColor Red
@@ -281,7 +281,7 @@ if ($RunInstall) {
   Write-Host "     $($pnpm.command)      # 不跑这一步，link 依赖不会生效"
   Write-Host '     或者重新执行：scripts\install.ps1 -Apply -RunInstall'
   Write-Host '  2) 重启 DSH'
-  Write-Host '  3) 在新会话里让模型调用 dfy_voice，确认工具真的出现'
+  Write-Host '  3) 在新会话里让模型调用 voice_studio，确认工具真的出现'
 }
 Write-Host ''
 Say '本脚本不会重启 DSH。'

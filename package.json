@@ -1,15 +1,15 @@
 {
-  "name": "dsh-dfy-voice",
-  "version": "0.3.2",
-  "description": "把 yu1大肥鱼（RVC + GPT-SoVITS v5turbo）接进 DeepSeek Harness：文字转语音、纯变声、翻唱（UVR 分离 + 混音）、多音色和界面。",
+  "name": "dsh-voice-studio",
+  "version": "0.4.0",
+  "description": "A multi-provider voice toolkit for DeepSeek Harness: local TTS, voice conversion, covers, remote HTTP voice services, background jobs and a small UI.",
   "author": "Alvin",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Alvin070911/dsh-dfy-voice.git"
+    "url": "git+https://github.com/Alvin070911/dsh-voice-studio.git"
   },
-  "homepage": "https://github.com/Alvin070911/dsh-dfy-voice#readme",
+  "homepage": "https://github.com/Alvin070911/dsh-voice-studio#readme",
   "bugs": {
-    "url": "https://github.com/Alvin070911/dsh-dfy-voice/issues"
+    "url": "https://github.com/Alvin070911/dsh-voice-studio/issues"
   },
   "type": "module",
   "main": "index.js",
@@ -23,7 +23,6 @@
     "lib",
     "assets",
     "scripts",
-    "test",
     "cordis.patch.yml",
     "README.md",
     "NOTICE.md",
@@ -39,8 +38,7 @@
     }
   },
   "scripts": {
-    "check": "node scripts/check.mjs",
-    "test": "node --test test/*.test.js"
+    "check": "node scripts/check.mjs"
   },
   "engines": {
     "node": ">=20"

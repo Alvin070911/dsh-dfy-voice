@@ -2,7 +2,7 @@
 
 | ID | 文件 | 默认尺寸 | 说明 |
 |---|---|---|---|
-| `plg.sidebar.voice` | `svg/plg.sidebar.voice.svg` | 20 | 侧栏 · 大肥鱼语音（鱼 + 声波） |
+| `plg.sidebar.voice` | `svg/plg.sidebar.voice.svg` | 20 | 侧栏 · 语音生成（鱼 + 声波） |
 | `plg.sidebar.cover` | `svg/plg.sidebar.cover.svg` | 20 | 侧栏 · 翻唱（音符 + 分离音轨条） |
 | `plg.modal.close` | `svg/plg.modal.close.svg` | 16 | 弹窗关闭 |
 | `plg.modal.spinner` | `svg/plg.modal.spinner.svg` | 16 | 加载环（静态；动画版见 plg.modal.spinner.animated.svg） |
@@ -31,5 +31,5 @@
 | `plg.result.pause` | `svg/plg.result.pause.svg` | 16 | 暂停（自定义播放器用，清单外补充） |
 | `plg.result.folder` | `svg/plg.result.folder.svg` | 16 | 在文件夹中显示（文件夹 + 外链） |
 | `plg.result.redo` | `svg/plg.result.redo.svg` | 16 | 再生成一段 / 再做一个（重做） |
-| `plg.tool.icon` | `svg/plg.tool.icon.svg` | 14 | 会话工具卡 · dfy_voice（鱼，无声波，14px 友好） |
+| `plg.tool.icon` | `svg/plg.tool.icon.svg` | 14 | 会话工具卡 · voice_studio（鱼，无声波，14px 友好） |
 | `plg.brand.modal` | `svg/plg.brand.modal.svg` | 20 | 弹窗标题品牌小图标（鱼） |

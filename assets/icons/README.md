@@ -1,4 +1,4 @@
-# dsh-dfy-voice 插件图标 v1
+# dsh-voice-studio 插件图标 v1
 
 按《插件 UI 图标清单》制作，31 个图标，ID 与清单一一对应（文件名 = ID）。
 

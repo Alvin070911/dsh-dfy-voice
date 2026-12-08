@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// dsh-dfy-voice · 只合成一句就退出的薄包装（给脚本/外部程序用）
+// dsh-voice-studio · 只合成一句就退出的薄包装（给脚本/外部程序用）
 //
-//   node scripts/voice.mjs "你好，我是大肥鱼。"
+//   node scripts/voice.mjs "你好，我是默认音色。"
 //   node scripts/voice.mjs "你好" --mode gpt --format mp3
 //
 // 成功时 stdout 只打印输出文件路径，其余信息走 stderr，方便被别的脚本消费。

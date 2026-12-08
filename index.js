@@ -1,7 +1,7 @@
-// dsh-dfy-voice · DSH 工具入口
+// dsh-voice-studio · DSH 工具入口
 //
-// 一个工具 dfy_voice，两个本地推理后端：
-//   rvc（默认，快）：文字 → Edge TTS 干声 → YuVoice Studio /api/v1/convert → yu01 音色
+// 一个工具 voice_studio，两个本地推理后端：
+//   rvc（默认，快）：文字 → Edge TTS 干声 → YuVoice Studio /api/v1/convert → default 音色
 //   gpt（质量优先，CPU 慢）：文字 → GPT-SoVITS v5turbo /tts
 //   convert：本地音频 → RVC 纯变声（唱歌 / 配音）
 
@@ -12,10 +12,10 @@ import { ensureRegistry } from './lib/voices.js';
 import { ConfigError } from './lib/config.js';
 import { registerDfyRoutes } from './lib/routes.js';
 
-export const name = 'dsh-dfy-voice';
+export const name = 'dsh-voice-studio';
 export const inject = ['tools'];
 
-const TOOL_NAME = 'dfy_voice';
+const TOOL_NAME = 'voice_studio';
 
 const PARAMETERS = {
   type: 'object',
@@ -23,8 +23,8 @@ const PARAMETERS = {
   properties: {
     action: {
       type: 'string',
-      enum: ['synthesize', 'convert', 'cover', 'voices', 'register_voice', 'status', 'prepare_reference'],
-      description: '要做什么。voices/status 只读；synthesize 文字转语音；convert 本地音频变声；cover 做翻唱（UVR 伴奏分离 → RVC 人声换音色 → 混音）；register_voice 注册新音色；prepare_reference 为某个 RVC 音色生成 GPT 参考音频。',
+      enum: ['synthesize', 'convert', 'cover', 'remote_speak', 'remote_convert', 'remote_sing', 'voices', 'register_voice', 'status', 'prepare_reference'],
+      description: '要做什么。voices/status 只读；synthesize 本地文字转语音；convert 本地音频变声；cover 做翻唱（UVR 伴奏分离 → RVC 人声换音色 → 混音）；remote_speak / remote_convert / remote_sing 调用配置好的远程语音服务；register_voice 注册新音色；prepare_reference 为某个 RVC 音色生成 GPT 参考音频。',
     },
     text: {
       type: 'string',
@@ -41,7 +41,7 @@ const PARAMETERS = {
     },
     audioPath: {
       type: 'string',
-      description: 'convert / cover 必填：本地音频绝对路径，必须在工作区或 ~/.dsh/dfy-voice 之下。支持 wav/mp3/flac/m4a 等 ffmpeg 能解的格式。',
+      description: 'convert / cover 必填：本地音频绝对路径，必须在工作区或 ~/.dsh/voice-studio 之下。支持 wav/mp3/flac/m4a 等 ffmpeg 能解的格式。',
     },
     engine: {
       type: 'string',
@@ -91,7 +91,7 @@ const PARAMETERS = {
     },
     pitch: {
       type: 'integer',
-      description: '变调半音，默认 0，范围 -24..24。男声素材转 yu01 可试 +5~+12，女声转低用负数。',
+      description: '变调半音，默认 0，范围 -24..24。男声素材转 default 可试 +5~+12，女声转低用负数。',
     },
     speed: {
       type: 'number',
@@ -105,6 +105,22 @@ const PARAMETERS = {
     force: {
       type: 'boolean',
       description: '跳过缓存；register_voice 时允许覆盖同名音色。',
+    },
+    style: {
+      type: 'string',
+      description: 'remote_speak 用：远程服务提供的说话风格 id（如 cute / gentle，具体以远程 capabilities 为准）。',
+    },
+    scorePath: {
+      type: 'string',
+      description: 'remote_sing 必填：本地 .mid/.midi/.abc 主旋律文件路径。',
+    },
+    lyrics: {
+      type: 'string',
+      description: 'remote_sing 用：按音符顺序排列的歌词；内嵌歌词的 MIDI 可省略。一字多音用 _。',
+    },
+    transpose: {
+      type: 'integer',
+      description: 'remote_sing 用：移调半音 -24..24，默认 0。',
     },
     uvrModel: {
       type: 'string',
@@ -147,11 +163,12 @@ const OUTPUT_SCHEMA = {
 };
 
 const DESCRIPTION = [
-  '用 yu1大肥鱼 音色把文字变成语音，或把本地音频变成该音色。',
-  'mode=rvc（默认，快，适合日常短句）：文字先走 Edge TTS 出声，再用 YuVoice Studio 转成 yu01 音色，输出 40 kHz WAV。',
+  '用配置的音色把文字变成语音，或把本地音频变成该音色。',
+  'mode=rvc（默认，快，适合日常短句）：文字先走 Edge TTS 出声，再用 YuVoice Studio 转成 default 音色，输出 40 kHz WAV。',
   'mode=gpt（质量优先，但 CPU 很慢）：走 GPT-SoVITS v5turbo 直接合成，输出 48 kHz WAV；空载约 8–12 秒/请求，机器忙时 25–35 秒，首次请求更久。',
   'action=convert 用 RVC 做纯变声，适合唱歌或配音素材。',
-  'action=cover 做翻唱：先用 UVR5 分出人声/伴奏，把人声换成 yu01，再和伴奏混音；需要较长时间。',
+  'action=cover 做翻唱：先用 UVR5 分出人声/伴奏，把人声换成配置的 RVC 音色，再和伴奏混音；需要较长时间。',
+  'action=remote_speak / remote_convert / remote_sing 使用配置好的远程语音服务，支持说话、换声和按谱唱歌。',
   'voice 可以切换音色（先 action=voices 看有哪些）；省略则用该模式的默认音色。',
   '不承诺实时：一段 10 秒的话，RVC 大概 20–30 秒，GPT 更长。长文本会自动切段再拼接。',
   'gpt 模式切换音色要重新加载权重（CPU 上 1–3 分钟），第一次合成也明显更慢；同一音色不会重复加载。',
@@ -166,8 +183,8 @@ export function apply(ctx, config) {
 
   try {
     cfg = loadConfig(config, {
-      // 测试/多实例时可用 DFY_VOICE_CONFIG 指定另一份用户配置
-      userConfigFile: process.env.DFY_VOICE_CONFIG || USER_CONFIG_PATH,
+      // 测试/多实例时可用 VOICE_STUDIO_CONFIG 指定另一份用户配置
+      userConfigFile: process.env.VOICE_STUDIO_CONFIG || USER_CONFIG_PATH,
     });
     ensureDirs(cfg);
     ensureRegistry(cfg);
@@ -177,7 +194,7 @@ export function apply(ctx, config) {
     registerDfyRoutes(ctx, { cfg, orchestrator, attribution: ATTRIBUTION });
   } catch (error) {
     setupError = error instanceof ConfigError ? error : new Error(String(error?.message || error));
-    ctx.logger?.error?.(`[dsh-dfy-voice] 初始化失败：${setupError.message}`);
+    ctx.logger?.error?.(`[dsh-voice-studio] 初始化失败：${setupError.message}`);
   }
 
   const execute = async (args = {}, exec = {}) => {
@@ -193,7 +210,7 @@ export function apply(ctx, config) {
   const register = () => {
     const tools = ctx.get?.('tools') ?? ctx.tools;
     if (!tools?.register) {
-      ctx.logger?.warn?.('[dsh-dfy-voice] tools 服务不可用，跳过注册');
+      ctx.logger?.warn?.('[dsh-voice-studio] tools 服务不可用，跳过注册');
       return undefined;
     }
     const dispose = tools.register({

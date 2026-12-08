@@ -1,51 +1,72 @@
-# dsh-dfy-voice
+# dsh-voice-studio
 
-把 **yu1大肥鱼** 的声音接进 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)：
+A multi-provider voice toolkit for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness):
 
-- **RVC 模式**：Edge TTS 出干声 → YuVoice Studio 转成 yu01，40 kHz，快，适合日常短句。
-- **GPT 模式**：GPT-SoVITS v5turbo 直接合成，48 kHz，质量优先，CPU 慢。
-- **纯变声**：把本地音频转成 yu01。
-- **翻唱**：UVR5 分出人声/伴奏 → RVC 换声 → ffmpeg 混音，输出成品、伴奏、原人声和换声人声。
-- **多音色**：默认 yu01 / yu01-gpt，也可以注册自己的 RVC 或 GPT 音色。
-- **界面**：DSH 左侧栏「更多」下面直接多出「大肥鱼语音」「翻唱（分离 + 混音）」「当前进度」三行；生成任务在后台跑，进度窗口可随时关。
-
-> 这是一个 Windows + CPU 的本地插件。模型权重不在仓库里，需要自己准备；使用前请阅读下面的许可证和署名要求。
+- Local text-to-speech through configurable RVC / GPT-SoVITS-style backends.
+- Voice conversion from a dry vocal.
+- Cover workflow: accompaniment separation → vocal conversion → mix.
+- Optional remote HTTP voice service for speech, conversion and score singing.
+- Multi-voice registry, background jobs, progress monitoring and a small in-app UI.
+- No voice model files are included; voices are configured per installation.
 
 ---
 
-## 环境要求
+## What it does
 
-| 依赖 | 说明 |
+| Workflow | Description |
 | --- | --- |
-| Windows 10/11 | 目前只做了 Windows 路径和 PowerShell 脚本 |
-| Node.js 20+ | DSH 自带 Node 也可以 |
-| YuVoice Studio 1.3.0 | RVC 和 UVR5 后端，默认 127.0.0.1:7801 |
-| GPT-SoVITS | GPT 模式需要 v5turbo 底座和 LoRA，默认 127.0.0.1:9880 |
-| Python 3.10/3.11 | 由 setup.ps1 准备 Edge TTS 与 GPT 依赖 |
-| ffmpeg | Studio 自带 rvc/ffmpeg.exe，也可以单独指定 |
-| 内存 | 16 GB 起步；CPU 模式不要和大型游戏/渲染同时跑 |
+| Speech | Text → configured local or remote voice |
+| Conversion | Dry vocal / speech → configured voice |
+| Cover | Song → UVR5 separation → voice conversion → ffmpeg mix |
+| Score singing | MIDI / ABC melody + lyrics → remote voice service (optional) |
+| Jobs | Long tasks run in the background and remain visible in Current Progress |
 
----
+The UI adds entries below the left-sidebar More button:
 
-## 快速开始
-
-### 1. 克隆并准备模型
-
-~~~powershell
-git clone https://github.com/Alvin070911/dsh-dfy-voice.git
-cd dsh-dfy-voice
+~~~text
+More
+Voice
+Cover
+Current Progress
+Remote Service
 ~~~
 
-把 YuVoice Studio 解压到例如 C:/YuVoice-Studio-1.3.0-win64，把 GPT-SoVITS 放在例如 C:/GPT-SoVITS。
+The generation dialogs close immediately after submitting a job. The job keeps running; Current Progress shows stage, percentage, start time, elapsed time, finish time and output path.
 
-模型权重（yu_kaiyuan3-e15.ckpt、yu_kaiyuan3_e5_s690_l32.pth、参考音频等）**不随仓库分发**。来源：
+---
 
-- https://modelscope.cn/models/seed200/MYSIR_DFY_YU1
-- 声音：yu1大肥鱼 by @铭言sir，CC BY-NC-SA 4.0
+## Requirements
 
-### 2. 写配置
+| Component | Notes |
+| --- | --- |
+| Windows 10/11 | PowerShell scripts and Windows paths |
+| Node.js 20+ | DSH bundled Node also works |
+| YuVoice Studio | Local RVC + UVR5 backend; configure its root |
+| GPT-SoVITS | Optional local GPT backend |
+| ffmpeg | Usually shipped with YuVoice Studio |
+| Python 3.10/3.11 | Edge TTS and GPT dependencies |
+| 16 GB RAM | CPU inference; do not run heavy GPU work at the same time |
+| Remote voice service | Optional HTTP service for speech / conversion / score singing |
 
-创建 ~/.dsh/dfy-voice/config.json，至少覆盖这些路径：
+Voice models, RVC indexes, GPT checkpoints and reference audio are **not distributed with this repository**. Install them according to their own model cards and licenses.
+
+---
+
+## Install
+
+~~~powershell
+git clone https://github.com/Alvin070911/dsh-voice-studio.git
+cd dsh-voice-studio
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Apply -RunInstall
+~~~
+
+Install/point the plugin at your own RVC/GPT-SoVITS backends and model files first; this repository does not download or bundle voice models. The install script only links the plugin into the DSH profile.
+
+The install script links the local plugin directory into the DSH profile and adds it to bundle discovery. Restart DSH after installation.
+
+Configuration lives at ~/.dsh/voice-studio/config.json.
+
+Minimal example:
 
 ~~~json
 {
@@ -58,205 +79,98 @@ cd dsh-dfy-voice
   "ffmpeg": "C:/YuVoice-Studio-1.3.0-win64/rvc/ffmpeg.exe",
   "allowedInputRoots": [
     "C:/Music",
-    "~/.dsh/dfy-voice"
+    "~/.dsh/voice-studio"
   ]
 }
 ~~~
 
-allowedInputRoots 是 convert / cover 允许读取的目录；歌曲放在哪，就把哪个目录加进去。路径可以用 / 或 ~。
-
-### 3. 安装依赖
-
-~~~powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-~~~
-
-默认只检查、不下载大文件；缺什么会列出来。确认要联网补依赖时加 -AcceptDownload。它还会做一次 /tts 自检。
-
-### 4. 挂进 DSH profile
-
-~~~powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Apply -RunInstall
-~~~
-
-脚本会把插件目录以 link: 形式加进 DSH profile，并把 dsh-dfy-voice 加进 dsh.profile.bundles。装完需要**完整重启 DSH**。
-
-也可以不用脚本：在 Plugin Manager 里选择本地目录安装，然后重启。
+Configure at least one voice in ~/.dsh/voice-studio/voices.json or add a remote voice service profile.
 
 ---
 
-## 界面
+## Remote voice service
 
-完整重启后，左侧栏「更多」这一行下面会直接出现：
-
-~~~text
-插件
-自动化任务
-更多
-大肥鱼语音
-翻唱（分离 + 混音）
-当前进度
-工作区
-~~~
-
-### 大肥鱼语音
-
-点「大肥鱼语音」打开生成窗口：
-
-| 选项 | 说明 |
-| --- | --- |
-| 模式 | RVC 快 / GPT 质量优先 |
-| 音色 | 从注册表读取，默认 yu01 或 yu01-gpt |
-| 文字 | 1–2000 字，长文本自动分段 |
-| 变调 / 语速 / 格式 | -24..24 半音 / 0.5..2.0 / WAV 或 MP3 192k |
-| 跳过缓存 | 强制重新生成 |
-
-窗口固定显示输出目录，生成后显示路径、时长、采样率、耗时，并提供试听和「在文件夹中显示」。
-
-### 翻唱（分离 + 混音）
-
-1. 选源音频，或直接在「或直接填本机路径」里粘贴本机音频路径（整首大文件推荐，省掉浏览器上传）。
-2. 选音色、变调、成品格式、UVR 模型。
-3. 点「开始翻唱」。
-
-任务会走：
-
-| 步骤 | 做什么 |
-| --- | --- |
-| 伴奏分离 | UVR5 默认 HP2_all_vocals，输出 vocals / instrumental |
-| 人声换音色 | RVC 把原人声转成 yu01 |
-| 混音 | ffmpeg 合成 44.1 kHz 立体声成品，可选 MP3 192k |
-
-翻唱是后台任务：提交后窗口自动关闭，任务继续跑；可以随时打开「当前进度」看阶段、百分比和已用时间。整首 3–4 分钟在 CPU 上大概 10–30 分钟，首次还要加模型加载时间。
-
-### 当前进度
-
-点侧栏「当前进度」打开任务列表，每秒刷新。每个任务显示：
-
-- 类型：语音合成 / 翻唱
-- 内容：文字预览或源音频文件名
-- 阶段：准备引擎、Edge 干声、RVC 换声、UVR 分离、混音等
-- 进度百分比
-- 开始时间、已用时间、完成时间
-- 完成后的输出路径和「在文件夹中显示」
-
-进度窗口可以关闭，任务不会中断；再次打开还能看到（完成后保留约 1 小时）。
-
----
-
-## 图标
-
-插件 UI 使用 31 个自绘线性 SVG 图标，源文件在 assets/icons/（每个 ID 一个 .svg，另有 preview.png、icons.css、icons.js）。客户端里内联了同一套图标，所以运行时不需要额外请求图片。
-
-- 侧栏：鱼 + 声波（大肥鱼语音）、音符 + 分离条（翻唱）
-- 弹窗：关闭、模式、音色、文字、变调、语速、格式、缓存、生成、上传、路径、UVR、三阶段、成功/错误、试听、文件夹、重做
-- 规格：24×24 viewBox，线宽 1.6，`currentColor`，按 20/16/14 缩放
-
-## 工具参数
-
-DSH 里的工具名是 dfy_voice：
-
-| action | 用途 |
-| --- | --- |
-| synthesize | 文字转语音；text 必填，mode=rvc/gpt |
-| convert | 本地音频纯变声；audioPath 必填 |
-| cover | 翻唱：UVR 分离 → RVC → 混音；audioPath 必填 |
-| voices | 列出音色 |
-| status | 查看引擎/队列 |
-| register_voice | 注册 RVC/GPT 音色 |
-| prepare_reference | 给 RVC 音色生成 GPT 参考音频 |
-
-常用示例：
+The optional remote provider talks to an async HTTP service. It is generic: the voice ID and available styles come from the service, not from this repository.
 
 ~~~json
 {
-  "action": "synthesize",
-  "text": "你好，我是大肥鱼。",
-  "mode": "rvc"
+  "remote": {
+    "enabled": true,
+    "baseUrl": "http://127.0.0.1:9881",
+    "apiKey": "<service api key>",
+    "voice": "<voice id from the service>",
+    "style": "<style id from the service>",
+    "timeoutMs": 1800000
+  }
 }
 ~~~
 
-~~~json
-{
-  "action": "cover",
-  "audioPath": "C:/Music/song.flac",
-  "voice": "yu01",
-  "pitch": 0,
-  "format": "wav"
-}
-~~~
-
----
-
-## 输出与缓存
-
-- 输出：~/.dsh/dfy-voice/out
-- 缓存：~/.dsh/dfy-voice/cache
-- 日志：~/.dsh/dfy-voice/logs
-- 音色注册表：~/.dsh/dfy-voice/voices.json
-- 上传临时文件：~/.dsh/dfy-voice/uploads
-
-cover 会先转 192k MP3 再交给 Studio，避开 Studio 的 128 MB 上传上限；RVC 整首转换使用 node:http 直连，避免 Node fetch 的 5 分钟响应头超时。
-
----
-
-## 性能参考
-
-16 GB / CPU 实测：
-
-| 任务 | 耗时 |
-| --- | --- |
-| RVC 短句，冷启动 | 约 20 秒 |
-| RVC 348 字 | 约 84 秒 |
-| GPT 短句，冷启动 | 约 28 秒 |
-| GPT 348 字 | 约 303 秒 |
-| 翻唱 10 秒副歌片段 | 约 95 秒（含冷启动） |
-| 翻唱 4 分钟整首 | 约 10–30 分钟 |
-
-不承诺实时。机器忙、首次加载、整首翻唱都会更慢。
-
----
-
-## 测试
-
-~~~powershell
-node scripts/check.mjs
-node --test test/*.test.js
-~~~
-
-默认 135 条测试，其中 8 条集成测试需要 DFY_INTEGRATION=1 才会启动模型。
-
----
-
-## 目录
+Expected protocol:
 
 ~~~text
-index.js              # DSH host 插件，注册 dfy_voice
-lib/client.js         # 左侧栏「更多」下面的两行 + 弹窗
-lib/routes.js         # UI 用的本地 HTTP 路由 + 异步翻唱任务
-lib/cover.js          # UVR5 分离、任务轮询、下载输出、混音
-lib/orchestrator.js   # 单并发队列 + action 分发
-lib/services.js       # Studio/GPT sidecar 生命周期
-lib/rvc.js            # Studio HTTP 客户端（含长任务 node:http）
-lib/gpt.js            # GPT-SoVITS HTTP 客户端
-lib/voices.js         # voices.json 多音色
-lib/config.js         # 默认配置 / 用户覆盖
-scripts/setup.ps1     # 依赖与模型自检
-scripts/install.ps1   # 挂进 DSH profile
-test/                 # node:test
+GET  /v1/capabilities
+POST /v1/assets
+POST /v1/speech
+POST /v1/voice-conversion
+POST /v1/singing
+GET  /v1/jobs/{id}
+GET  /v1/jobs/{id}/audio
 ~~~
+
+The service must return WAV audio and use Bearer authentication when an API key is configured. Score singing accepts MIDI / ABC plus lyrics. This repository does not bundle that service.
 
 ---
 
-## 许可证与署名
+## UI
 
-- 本仓库代码：MIT，见 LICENSE。
-- 声音模型 yu1大肥鱼：by @铭言sir，**CC BY-NC-SA 4.0**，禁止商业使用；转载/二创请保留署名并以相同方式共享。
-- 模型权重不随仓库分发；请从模型发布页获取并遵守其许可证。
-- 本项目与 DeepSeek、YuVoice Studio、GPT-SoVITS、ModelScope 无隶属关系。
+- Voice: local RVC / GPT speech; configurable text, voice, pitch, speed and format.
+- Cover: source audio or local path; UVR model; voice; pitch; output format.
+- Current Progress: all active and recent jobs, with per-job timing.
+- Remote Service: speech / conversion / score singing against the configured HTTP service.
+- Icons: 24×24 line SVGs in assets/icons, inlined into the client at runtime.
 
-## 隐私
+Native select, checkbox, file picker and audio controls remain browser widgets; a fully custom form and player would require replacing those components.
 
-- 输出音频只写本机。
-- RVC 模式的 Edge 干声会让文字发到微软；GPT 模式全程本机。
-- 翻唱的 UVR 和 RVC 都在本机跑；界面不会自动上传音频。
+---
+
+## Tool actions
+
+The host tool is voice_studio:
+
+| Action | Purpose |
+| --- | --- |
+| synthesize | Local text-to-speech |
+| convert | Local voice conversion |
+| cover | Separation + conversion + mix |
+| remote_speak | Remote speech |
+| remote_convert | Remote voice conversion |
+| remote_sing | Remote score singing |
+| voices / status | Read-only inspection |
+| register_voice / prepare_reference | Voice setup |
+
+Long UI jobs are submitted to the local job queue and polled through /jobs. They do not depend on the generation dialog staying open.
+
+---
+
+## Output
+
+- Output: ~/.dsh/voice-studio/out
+- Cache: ~/.dsh/voice-studio/cache
+- Logs: ~/.dsh/voice-studio/logs
+- Voice registry: ~/.dsh/voice-studio/voices.json
+
+---
+
+## Licensing
+
+- Plugin code: MIT.
+- Voice models and reference audio: not included. Their licenses and attribution requirements remain with their publishers; check each model card before use.
+- This project is not affiliated with DeepSeek, YuVoice Studio, GPT-SoVITS, or any model publisher.
+- If you redistribute generated audio or a voice, you are responsible for the voice/model license and any personality or publicity rights.
+
+## Privacy
+
+- Generated audio and logs stay on the local machine.
+- Local RVC speech uses Edge TTS, so text is sent to the Edge service.
+- Local GPT speech and the remote provider send data only to their configured endpoints.
+- UI jobs and progress stay local to the DSH host.

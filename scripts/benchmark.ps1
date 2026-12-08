@@ -31,7 +31,7 @@ if (-not $node) {
 }
 
 $samples = [ordered]@{
-  short  = '你好，我是大肥鱼。'
+  short  = '你好，我是默认音色。'
   medium = '今天的天气很不错，我们一起去外面走走吧。顺便买点水果回来，晚上做顿好吃的。'
   long   = ('早上的风有点凉，我泡了一杯茶，坐在窗边看楼下的人来来往往。' * 12)
 }
@@ -107,7 +107,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($outFileJson, ($report | ConvertTo-Json -Depth 8), $utf8NoBom)
 
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add('# dsh-dfy-voice 基准结果')
+$lines.Add('# dsh-voice-studio 基准结果')
 $lines.Add('')
 $lines.Add("采集时间：$($meta.time)")
 $lines.Add("机器：$($meta.machine.cpu) / $($meta.machine.logicalProcessors) 逻辑核 / $($meta.machine.ramMB) MB RAM")

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <title>plg.tool.icon 会话工具卡 · dfy_voice（鱼，无声波，14px 友好）</title>
+  <title>plg.tool.icon 会话工具卡 · voice_studio（鱼，无声波，14px 友好）</title>
   <path d="M3 12c0-3.2 3-5.2 7-5.2 3 0 5.4 1.6 7 5.2-1.6 3.6-4 5.2-7 5.2-4 0-7-2-7-5.2z"/>
   <path d="M17 12l4.5-3.8v7.6z"/>
   <path d="M6.05 11A.95 .95 0 1 0 7.95 11A.95 .95 0 1 0 6.05 11Z" fill="currentColor" stroke="none"/>

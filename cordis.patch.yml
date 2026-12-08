@@ -1,9 +1,9 @@
-# dsh-dfy-voice 的默认配置。
-# 同名键会被 ~/.dsh/dfy-voice/config.json 覆盖（深合并，数组整体替换）。
+# dsh-voice-studio 的默认配置。
+# 同名键会被 ~/.dsh/voice-studio/config.json 覆盖（深合并，数组整体替换）。
 # 路径可以用 ~ 或 /，加载时会展开为绝对 Windows 路径。
 - insert:
-    - id: dfy-voice
-      name: dsh-dfy-voice
+    - id: voice-studio
+      name: dsh-voice-studio
       config:
         mode: rvc
 
@@ -11,8 +11,8 @@
           studioRoot: 'C:/YuVoice-Studio-1.3.0-win64'
           host: '127.0.0.1'
           port: 7801
-          defaultVoice: yu01
-          voicesFile: '~/.dsh/dfy-voice/voices.json'
+          defaultVoice: default
+          voicesFile: '~/.dsh/voice-studio/voices.json'
           f0Method: rmvpe
           indexRate: 0.75
           protect: 0.33
@@ -30,29 +30,37 @@
           host: '127.0.0.1'
           port: 9880
           config: 'GPT_SoVITS/configs/tts_infer_dfy.yaml'
-          defaultVoice: yu01-gpt
+          defaultVoice: default-gpt
           autoStart: true
           idleMinutes: 10
           startTimeoutMs: 300000
 
+        remote:
+          enabled: false
+          baseUrl: 'http://127.0.0.1:9881'
+          apiKey: ''
+          voice: ''
+          style: ''
+          timeoutMs: 1800000
+
         edge:
-          python: '~/.dsh/dfy-voice/py/Scripts/python.exe'
+          python: '~/.dsh/voice-studio/py/Scripts/python.exe'
           voice: zh-CN-XiaoxiaoNeural
           rate: '-8%'
 
         ffmpeg: 'C:/YuVoice-Studio-1.3.0-win64/rvc/ffmpeg.exe'
 
-        outDir: '~/.dsh/dfy-voice/out'
-        cacheDir: '~/.dsh/dfy-voice/cache'
-        logDir: '~/.dsh/dfy-voice/logs'
-        voicesDir: '~/.dsh/dfy-voice/voices'
+        outDir: '~/.dsh/voice-studio/out'
+        cacheDir: '~/.dsh/voice-studio/cache'
+        logDir: '~/.dsh/voice-studio/logs'
+        voicesDir: '~/.dsh/voice-studio/voices'
 
         maxTextChars: 2000
         maxInputMB: 512
 
         # convert 的输入白名单（realpath 之后必须落在这里面）；可以追加 D:/音乐 之类的目录
         allowedInputRoots:
-          - '~/.dsh/dfy-voice'
+          - '~/.dsh/voice-studio'
 
         text:
           targetChars: 300

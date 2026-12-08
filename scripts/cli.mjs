@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dsh-dfy-voice · 不装 DSH 也能跑的 CLI
+// dsh-voice-studio · 不装 DSH 也能跑的 CLI
 //
 //   node scripts/cli.mjs voices
 //   node scripts/cli.mjs status

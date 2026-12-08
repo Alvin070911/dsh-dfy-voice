@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dsh-dfy-voice · 语法检查：node --check 覆盖 lib / scripts / test / index.js
+// dsh-voice-studio · 语法检查：node --check 覆盖 lib / scripts / test / index.js
 //
 //   node scripts/check.mjs
 
