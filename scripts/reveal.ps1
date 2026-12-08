@@ -16,13 +16,30 @@ namespace DshReveal {
     [DllImport("ole32.dll")]
     static extern void CoTaskMemFree(IntPtr pv);
     [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")]
+    static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    [DllImport("user32.dll")]
+    static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+    [DllImport("user32.dll")]
     static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")]
+    static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")]
     static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")]
+    static extern void SwitchToThisWindow(IntPtr hWnd, bool altTab);
     public static void Focus(IntPtr hWnd) {
       if (hWnd == IntPtr.Zero) return;
+      uint processId;
+      uint foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), out processId);
+      uint targetThread = GetWindowThreadProcessId(hWnd, out processId);
+      AttachThreadInput(foregroundThread, targetThread, true);
       ShowWindow(hWnd, 9);
+      BringWindowToTop(hWnd);
       SetForegroundWindow(hWnd);
+      AttachThreadInput(foregroundThread, targetThread, false);
+      SwitchToThisWindow(hWnd, true);
     }
     public static void Select(string path) {
       string folder = System.IO.Path.GetDirectoryName(path);
