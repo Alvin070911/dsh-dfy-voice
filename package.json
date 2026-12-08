@@ -1,6 +1,6 @@
 {
   "name": "dsh-voice-studio",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "A multi-provider voice toolkit for DeepSeek Harness: local TTS, voice conversion, covers, remote HTTP voice services, background jobs and a small UI.",
   "author": "Alvin",
   "repository": {
