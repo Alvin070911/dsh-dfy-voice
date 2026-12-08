@@ -74,8 +74,8 @@ const PARAMETERS = {
     },
     version: {
       type: 'string',
-      enum: ['v5turbo', 'v5dev'],
-      description: 'GPT 音色版本。v1 只支持 v5turbo / v5dev（共用 gsv-v5-pretrained 底座）；v2Pro/v3/v4 需要额外底座，暂不支持。',
+      enum: ['v5turbo', 'v5dev', 'v2ProPlus'],
+      description: 'GPT 音色版本。支持 v5turbo / v5dev / v2ProPlus；v2ProPlus 需要 s1v3 + s2Gv2ProPlus 底座。',
     },
     refAudio: {
       type: 'string',
