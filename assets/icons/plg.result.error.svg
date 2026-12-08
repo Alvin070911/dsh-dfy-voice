@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>plg.result.error 失败 / 无法连接（警告三角）</title>
+  <path d="M10.3 4.2L2.9 17.5A1.9 1.9 0 0 0 4.5 20.4h15a1.9 1.9 0 0 0 1.6-2.9L13.7 4.2a1.9 1.9 0 0 0-3.4 0z"/>
+  <path d="M12 9.5v4"/>
+  <path d="M11.05 16.9A.95 .95 0 1 0 12.95 16.9A.95 .95 0 1 0 11.05 16.9Z" fill="currentColor" stroke="none"/>
+</svg>

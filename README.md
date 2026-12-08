@@ -130,6 +130,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Apply -RunInstal
 
 ---
 
+## 图标
+
+插件 UI 使用 31 个自绘线性 SVG 图标，源文件在 assets/icons/（每个 ID 一个 .svg，另有 preview.png、icons.css、icons.js）。客户端里内联了同一套图标，所以运行时不需要额外请求图片。
+
+- 侧栏：鱼 + 声波（大肥鱼语音）、音符 + 分离条（翻唱）
+- 弹窗：关闭、模式、音色、文字、变调、语速、格式、缓存、生成、上传、路径、UVR、三阶段、成功/错误、试听、文件夹、重做
+- 规格：24×24 viewBox，线宽 1.6，`currentColor`，按 20/16/14 缩放
+
 ## 工具参数
 
 DSH 里的工具名是 dfy_voice：

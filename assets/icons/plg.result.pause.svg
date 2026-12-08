@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>plg.result.pause 暂停（自定义播放器用，清单外补充）</title>
+  <path d="M7.5 5H9.3A1 1 0 0 1 10.3 6V18A1 1 0 0 1 9.3 19H7.5A1 1 0 0 1 6.5 18V6A1 1 0 0 1 7.5 5Z" fill="currentColor"/>
+  <path d="M14.7 5H16.5A1 1 0 0 1 17.5 6V18A1 1 0 0 1 16.5 19H14.7A1 1 0 0 1 13.7 18V6A1 1 0 0 1 14.7 5Z" fill="currentColor"/>
+</svg>

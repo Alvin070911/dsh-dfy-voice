@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>plg.cover.generate 开始翻唱（音符）</title>
+  <path d="M4 17.5A2.5 2.5 0 1 0 9 17.5A2.5 2.5 0 1 0 4 17.5Z"/>
+  <path d="M15 15.5A2.5 2.5 0 1 0 20 15.5A2.5 2.5 0 1 0 15 15.5Z"/>
+  <path d="M9 17.5V5l11-2v12.5"/>
+  <path d="M9 9l11-2"/>
+</svg>

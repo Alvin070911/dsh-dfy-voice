@@ -1,0 +1,7 @@
+/* 配套样式：颜色继承文字色；hover 用 color 变化实现，不需要单独的 hover 版 SVG */
+.plg-icon{display:inline-block;vertical-align:-0.2em;flex:none;color:inherit}
+.plg-icon-btn{color:var(--plg-icon,#6b7280);transition:color .15s}
+.plg-icon-btn:hover{color:var(--plg-icon-hover,#2563eb)}
+.plg-spin{animation:plg-rot .9s linear infinite}
+@keyframes plg-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.plg-spin{animation-duration:2.4s}}

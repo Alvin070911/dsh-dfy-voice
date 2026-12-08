@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>plg.tts.speed 语速（速度表）</title>
+  <path d="M4 17.5a8.5 8.5 0 1 1 16 0"/>
+  <path d="M12 16.5l3.6-4.8"/>
+  <path d="M10.8 16.5A1.2 1.2 0 1 0 13.2 16.5A1.2 1.2 0 1 0 10.8 16.5Z" fill="currentColor" stroke="none"/>
+  <path d="M7 11.5l1.2 1.2M12 7.8v1.7M17 11.5l-1.2 1.2"/>
+</svg>
