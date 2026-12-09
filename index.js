@@ -170,7 +170,7 @@ const OUTPUT_SCHEMA = {
 const DESCRIPTION = [
   '用 默认音色 音色把文字变成语音，或把本地音频变成该音色。',
   'mode=rvc（默认，快，适合日常短句）：文字先走 Edge TTS 出声，再用 YuVoice Studio 转成 default 音色，输出 40 kHz WAV。',
-  'mode=gpt（质量优先，但 CPU 很慢）：走 GPT-SoVITS v5turbo 直接合成，输出 48 kHz WAV；空载约 8–12 秒/请求，机器忙时 25–35 秒，首次请求更久。',
+  'mode=gpt（质量优先，但 CPU 很慢）：走 GPT-SoVITS 直接合成，输出 48 kHz WAV；空载约 8–12 秒/请求，机器忙时 25–35 秒，首次请求更久。',
   'action=convert 用 RVC 做纯变声，适合唱歌或配音素材。',
   'action=cover 做翻唱：先用 UVR5 分出人声/伴奏，把人声换成配置的 RVC 音色，再和伴奏混音；需要较长时间。',
   'action=remote_speak / remote_convert / remote_sing 使用配置好的远程语音服务，支持说话、换声和按谱唱歌。',
