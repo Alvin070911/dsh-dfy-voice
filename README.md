@@ -2,7 +2,7 @@
 
 A multi-provider voice toolkit for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness):
 
-- Local text-to-speech through configurable RVC / GPT-SoVITS-style backends.
+- Local text-to-speech through configurable RVC / GPT-SoVITS-style backends, with zh / en / ja text language selection.
 - Voice conversion from a dry vocal.
 - Cover workflow: accompaniment separation → vocal conversion → mix.
 - Optional remote HTTP voice service for speech, conversion and score singing.

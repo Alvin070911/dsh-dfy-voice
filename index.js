@@ -28,7 +28,12 @@ const PARAMETERS = {
     },
     text: {
       type: 'string',
-      description: 'synthesize 必填，1–2000 字。按句切段，可放心传整段中文。',
+      description: 'synthesize 必填，1–2000 字。按句切段，可放心传整段中文、英文或日文。',
+    },
+    language: {
+      type: 'string',
+      enum: ['zh', 'en', 'ja'],
+      description: 'synthesize 用：文本语言。zh=中文，en=English，ja=日本語；默认 zh。RVC 会选对应语言的 Edge 干声，GPT 会传对应 text_lang。',
     },
     mode: {
       type: 'string',
@@ -163,7 +168,7 @@ const OUTPUT_SCHEMA = {
 };
 
 const DESCRIPTION = [
-  '用配置的音色把文字变成语音，或把本地音频变成该音色。',
+  '用 默认音色 音色把文字变成语音，或把本地音频变成该音色。',
   'mode=rvc（默认，快，适合日常短句）：文字先走 Edge TTS 出声，再用 YuVoice Studio 转成 default 音色，输出 40 kHz WAV。',
   'mode=gpt（质量优先，但 CPU 很慢）：走 GPT-SoVITS v5turbo 直接合成，输出 48 kHz WAV；空载约 8–12 秒/请求，机器忙时 25–35 秒，首次请求更久。',
   'action=convert 用 RVC 做纯变声，适合唱歌或配音素材。',
